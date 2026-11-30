@@ -94,11 +94,11 @@ homebrew_casks:
         brew install --cask session-manager-plugin
     # The binary is not signed with a Developer ID or notarized, so Gatekeeper
     # kills it while it carries Homebrew's quarantine flag. Strip the flag in
-    # preflight: Homebrew runs it before linking the binary and running it to
-    # generate completions (postflight runs after both, which is too late).
+    # preflight_steps: Homebrew runs it before linking the binary and running it
+    # to generate completions (postflight runs after both, which is too late).
     hooks:
       pre:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/awsc"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/awsc"]
           end
